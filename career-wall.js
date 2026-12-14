@@ -46,12 +46,17 @@
     const oldLowestPct=cards.find(card=>card.querySelector('.wall-high-label')?.textContent.trim().startsWith('Lowest career Win%'));
     if (!oldMost || !oldLowestPct) return;
 
+    const pctDetail=x=>{
+      const records=(x.m.seasons || []).filter(s=>!DATA.h2hLedger?.currentSeason || Number(s.year)!==Number(DATA.h2hLedger.currentSeason.season) || DATA.h2hLedger.currentSeason.status==='complete').map(s=>parseSeasonRecord(s.record)).filter(Boolean);
+      const avg=records.length ? (records.reduce((sum,r)=>sum+r.wins,0)/records.length).toFixed(2) : '—';
+      return `${x.seasons} seasons · ${avg} avg. wins/season`;
+    };
     const block=document.createElement('div');
     block.innerHTML=[
       careerCard('Most Regular Season Wins', fmt.format(mostWins.wins), mostWins.m, `${mostWins.seasons} seasons`),
       careerCard('Least Regular Season Wins', fmt.format(leastWins.wins), leastWins.m, `${leastWins.seasons} seasons`, '(3 season min.)'),
-      careerCard('Highest Career Win%', winPct3(highestPct.winPct), highestPct.m, `${highestPct.seasons} seasons`, '(3 season min.)'),
-      careerCard('Lowest Career Win%', winPct3(lowestPct.winPct), lowestPct.m, `${lowestPct.seasons} seasons`, '(3 season min.)')
+      careerCard('Highest Career Win%', winPct3(highestPct.winPct), highestPct.m, pctDetail(highestPct), '(3 season min.)'),
+      careerCard('Lowest Career Win%', winPct3(lowestPct.winPct), lowestPct.m, pctDetail(lowestPct), '(3 season min.)')
     ].join('');
 
     const newCards=[...block.children];
