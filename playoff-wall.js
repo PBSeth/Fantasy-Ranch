@@ -1,6 +1,5 @@
 // Playoff Wall of Fame awards.
-// Removes playoff counting awards;
-// retains highest/lowest playoff percentage.
+// Retains playoff counting awards and highest/lowest playoff percentage.
 (function () {
   function playoffCard(title, value, manager, detail='') {
     return `<div class="wall-high-card">
@@ -46,8 +45,10 @@
       playoffCard('Lowest Playoff %', formatSeasonRate(lowest.rate), lowest.m, `${lowest.appearances} of ${lowest.seasons} seasons`)
     ].join('');
     const rateCards=[...holder.children];
-    winsCard.replaceWith(rateCards[0]);
-    appsCard.replaceWith(rateCards[1]);
+    winsCard.querySelector('.wall-high-label').textContent='Most Playoff Wins';
+    appsCard.querySelector('.wall-high-label').textContent='Most Playoff Appearances';
+    appsCard.insertAdjacentElement('afterend',rateCards[0]);
+    rateCards[0].insertAdjacentElement('afterend',rateCards[1]);
   }
 
   const baseRenderHome=renderHome;
