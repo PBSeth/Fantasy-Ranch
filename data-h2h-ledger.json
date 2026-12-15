@@ -18,7 +18,7 @@
     "2023": "complete exact numeric scores; results score-verified",
     "2024": "complete exact numeric scores; results score-verified",
     "2025": "complete exact numeric scores; results score-verified",
-    "2026": "Weeks 1–13, six matchups per week with final scores; season in progress"
+    "2026": "84/84 regular-season matchups verified; regular season complete, playoffs pending"
   },
   "records": {
     "singleGameHigh": {
@@ -20370,11 +20370,123 @@
       "resultStatus": "score-verified",
       "source": "User-supplied Sleeper 2026 Week 13 final matchup screenshots (1000031581.jpg, 1000031583.jpg, 2026-12-08)",
       "provisionalSeason": true
+    },
+    {
+      "season": 2026,
+      "week": 14,
+      "phase": "regular-season",
+      "managerA": "Seth",
+      "managerB": "Ty/Molly",
+      "scoreA": 105.28,
+      "scoreB": 98.62,
+      "winner": "Seth",
+      "tie": false,
+      "resultA": "W",
+      "resultB": "L",
+      "scoreStatus": "exact",
+      "resultStatus": "score-verified",
+      "source": "User-supplied Sleeper 2026 Week 14 final matchup screenshots (1000031754.jpg, 1000031756.jpg, 2026-12-15)",
+      "provisionalSeason": true
+    },
+    {
+      "season": 2026,
+      "week": 14,
+      "phase": "regular-season",
+      "managerA": "Luke",
+      "managerB": "Payton",
+      "scoreA": 90.5,
+      "scoreB": 85.18,
+      "winner": "Luke",
+      "tie": false,
+      "resultA": "W",
+      "resultB": "L",
+      "scoreStatus": "exact",
+      "resultStatus": "score-verified",
+      "source": "User-supplied Sleeper 2026 Week 14 final matchup screenshots (1000031754.jpg, 1000031756.jpg, 2026-12-15)",
+      "provisionalSeason": true
+    },
+    {
+      "season": 2026,
+      "week": 14,
+      "phase": "regular-season",
+      "managerA": "Diddles",
+      "managerB": "Ryan",
+      "scoreA": 118.54,
+      "scoreB": 113.06,
+      "winner": "Diddles",
+      "tie": false,
+      "resultA": "W",
+      "resultB": "L",
+      "scoreStatus": "exact",
+      "resultStatus": "score-verified",
+      "source": "User-supplied Sleeper 2026 Week 14 final matchup screenshots (1000031754.jpg, 1000031756.jpg, 2026-12-15)",
+      "provisionalSeason": true
+    },
+    {
+      "season": 2026,
+      "week": 14,
+      "phase": "regular-season",
+      "managerA": "Kevin",
+      "managerB": "Brett",
+      "scoreA": 103.04,
+      "scoreB": 89.18,
+      "winner": "Kevin",
+      "tie": false,
+      "resultA": "W",
+      "resultB": "L",
+      "scoreStatus": "exact",
+      "resultStatus": "score-verified",
+      "source": "User-supplied Sleeper 2026 Week 14 final matchup screenshots (1000031754.jpg, 1000031756.jpg, 2026-12-15)",
+      "provisionalSeason": true
+    },
+    {
+      "season": 2026,
+      "week": 14,
+      "phase": "regular-season",
+      "managerA": "Mason",
+      "managerB": "Metz",
+      "scoreA": 88.28,
+      "scoreB": 80.14,
+      "winner": "Mason",
+      "tie": false,
+      "resultA": "W",
+      "resultB": "L",
+      "scoreStatus": "exact",
+      "resultStatus": "score-verified",
+      "source": "User-supplied Sleeper 2026 Week 14 final matchup screenshots (1000031754.jpg, 1000031756.jpg, 2026-12-15)",
+      "provisionalSeason": true
+    },
+    {
+      "season": 2026,
+      "week": 14,
+      "phase": "regular-season",
+      "managerA": "Mott",
+      "managerB": "Nickster",
+      "scoreA": 120.96,
+      "scoreB": 82.44,
+      "winner": "Mott",
+      "tie": false,
+      "resultA": "W",
+      "resultB": "L",
+      "scoreStatus": "exact",
+      "resultStatus": "score-verified",
+      "source": "User-supplied Sleeper 2026 Week 14 final matchup screenshots (1000031754.jpg, 1000031756.jpg, 2026-12-15)",
+      "provisionalSeason": true
     }
   ],
   "currentSeason": {
     "season": 2026,
-    "throughWeek": 13,
-    "status": "partial"
+    "throughWeek": 14,
+    "status": "partial",
+    "regularSeasonComplete": true,
+    "playoffSeeds": [
+      "Ryan",
+      "Diddles",
+      "Payton",
+      "Seth",
+      "Kevin",
+      "Mason"
+    ],
+    "playoffSeedSource": "User-supplied Sleeper final standings screenshot 1000031758.jpg"
   }
 }
