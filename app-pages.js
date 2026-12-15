@@ -177,14 +177,14 @@ function renderManager(id) {
         <div class="chart-wrap" id="chartWrap">${chartSVG(m,'legacy')}</div>
       </div>
       <div class="stat-stack">
-        <div class="big-stat"><strong>${safe(managerRecord(m))}</strong><span>All-time record</span></div>
+        <div class="big-stat"><strong>${safe(managerRecord(m))}</strong><span>Regular-season record</span></div>
         <div class="big-stat championship-stat"><strong>${m.titles}</strong><span>Championships</span></div>
         <div class="big-stat"><strong>${m.playoffWins || 0}</strong><span>Playoff wins</span></div>
         <div class="big-stat"><strong>${m.avgFinish ? fmt1.format(m.avgFinish) : '—'}</strong><span>Average finish</span></div>
         <div class="big-stat"><strong>${m.winPct != null ? winPct3(m.winPct) : '—'}</strong><span>Career Win%</span></div>
         <div class="big-stat"><strong>${m.serviceTime || 0}</strong><span>Seasons</span></div>
-        <div class="big-stat"><strong>${hasCareerPF ? fmt1.format(careerPF) : '—'}</strong><span>Career PF</span></div>
-        <div class="big-stat"><strong>${hasCareerPA ? fmt1.format(careerPA) : '—'}</strong><span>Career PA</span></div>
+        <div class="big-stat"><strong>${hasCareerPF ? fmt1.format(careerPF) : '—'}</strong><span>Career PF (reg. season)</span></div>
+        <div class="big-stat"><strong>${hasCareerPA ? fmt1.format(careerPA) : '—'}</strong><span>Career PA (reg. season)</span></div>
       </div>
     </section>
     <section class="section h2h-section">
@@ -207,7 +207,7 @@ function renderManager(id) {
     <section class="section profile-year-section">
       <div class="section-head"><h2>Year by year</h2></div>
       <div class="table-wrap"><table><thead><tr><th>Year</th><th>Finish</th><th>Reg. record</th><th>Playoffs</th><th>Top Pick</th><th>PF</th><th>PA</th></tr></thead><tbody>${profileTable(m)}</tbody></table></div>
-      ${m.topPick2026 ? `<div class="notice top-pick-current"><strong>2026 Top Pick:</strong> ${m.topPick2026}</div>` : ''}
+      ${m.topPick2026 && !m.seasons.some(s=>s.year===2026) ? `<div class="notice top-pick-current"><strong>2026 Top Pick:</strong> ${m.topPick2026}</div>` : ''}
     </section>`;
   document.getElementById('metricTabs')?.addEventListener('click',e=>{
     const b=e.target.closest('[data-metric]'); if(!b) return;
@@ -319,6 +319,35 @@ function buildH2HViewsFromLedger(ledger) {
   };
 }
 
+// Merge verified regular-season results once, before career aggregates are calculated.
+function applyCompletedRegularSeason(){
+  const ledger=DATA.h2hLedger, current=ledger?.currentSeason;
+  if(!current?.regularSeasonComplete || !Array.isArray(current.playoffSeeds)) return;
+  const year=Number(current.season), rows=new Map();
+  for(const g of ledger.games||[]){
+    if(Number(g.season)!==year || g.phase!=='regular-season' || Number(g.week)>current.throughWeek) continue;
+    for(const side of ['A','B']){
+      const key=g['manager'+side], other=side==='A'?'B':'A';
+      const row=rows.get(key)||{w:0,l:0,t:0,pf:0,pa:0};
+      row[g['result'+side]==='W'?'w':g['result'+side]==='L'?'l':'t']++;
+      row.pf+=Math.round(Number(g['score'+side])*100);
+      row.pa+=Math.round(Number(g['score'+other])*100);
+      rows.set(key,row);
+    }
+  }
+  for(const [key,row] of rows){
+    const m=DATA.managers[key];
+    if(!m || (m.seasons||[]).some(s=>Number(s.year)===year)) continue;
+    const games=row.w+row.l+row.t;
+    if(games!==Number(current.throughWeek)) continue;
+    m.seasons=[...(m.seasons||[]),{year,record:[row.w,row.l,...(row.t?[row.t]:[])].join('-'),
+      pf:row.pf/100,pa:row.pa/100,pfGame:row.pf/100/games,paGame:row.pa/100/games,
+      diffGame:(row.pf-row.pa)/100/games,topPick:m.topPick2026,
+      regularSeasonComplete:true,postseasonPending:true,
+      ...(current.playoffSeeds.includes(key)?{playoffRecord:'0-0',playoffQualified:true}:{})}];
+  }
+}
+
 async function boot(){
   try {
     const files=[
@@ -334,6 +363,7 @@ async function boot(){
     DATA={...parts[0],managers:Object.assign({},...parts.slice(1,6)),h2hLedger,scoringRecords,...h2hViews};
     const scoringHistory=Object.assign({},...parts.slice(6,10));
     applyScoringHistory(scoringHistory);
+    applyCompletedRegularSeason();
     normalizeCareerAggregates();
     router();
   } catch(err){ console.error(err); app.innerHTML=`<div class="notice">The Ranch data failed to load. ${err.message}</div>`; }
