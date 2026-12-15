@@ -47,7 +47,7 @@
     if (!oldMost || !oldLowestPct) return;
 
     const pctDetail=x=>{
-      const records=(x.m.seasons || []).filter(s=>!DATA.h2hLedger?.currentSeason || Number(s.year)!==Number(DATA.h2hLedger.currentSeason.season) || DATA.h2hLedger.currentSeason.status==='complete').map(s=>parseSeasonRecord(s.record)).filter(Boolean);
+      const records=(x.m.seasons || []).filter(s=>!DATA.h2hLedger?.currentSeason || Number(s.year)!==Number(DATA.h2hLedger.currentSeason.season) || (DATA.h2hLedger.currentSeason.status==='complete' || DATA.h2hLedger.currentSeason.regularSeasonComplete)).map(s=>parseSeasonRecord(s.record)).filter(Boolean);
       const avg=records.length ? (records.reduce((sum,r)=>sum+r.wins,0)/records.length).toFixed(2) : '—';
       return `${avg} avg. wins/season`;
     };
