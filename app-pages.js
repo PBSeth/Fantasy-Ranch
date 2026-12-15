@@ -152,11 +152,11 @@ function h2hResultMarkup(m, opponentKey) {
     ${seasons ? `<div class="h2h-season-list">${seasons}</div>` : ''}`;
 }
 
-function careerMedianRecord(m) {
+function careerMedianRecord(m, year=null) {
   const key=h2hManagerKey(m);
   const weeks=new Map();
   for(const g of DATA.h2hLedger?.games || []) {
-    if(g.phase!=='regular-season') continue;
+    if(g.phase!=='regular-season' || (year!=null && Number(g.season)!==Number(year))) continue;
     const id=g.season+'-'+g.week;
     if(!weeks.has(id)) weeks.set(id,[]);
     weeks.get(id).push(g);
