@@ -152,6 +152,28 @@ function h2hResultMarkup(m, opponentKey) {
     ${seasons ? `<div class="h2h-season-list">${seasons}</div>` : ''}`;
 }
 
+function careerMedianRecord(m) {
+  const key=h2hManagerKey(m);
+  const weeks=new Map();
+  for(const g of DATA.h2hLedger?.games || []) {
+    if(g.phase!=='regular-season') continue;
+    const id=g.season+'-'+g.week;
+    if(!weeks.has(id)) weeks.set(id,[]);
+    weeks.get(id).push(g);
+  }
+  const r={w:0,l:0,t:0};
+  for(const games of weeks.values()) {
+    if(games.some(g=>g.scoreStatus!=='exact'||g.scoreA==null||g.scoreB==null||!Number.isFinite(Number(g.scoreA))||!Number.isFinite(Number(g.scoreB)))) continue;
+    const scores=games.flatMap(g=>[{key:g.managerA,p:Math.round(Number(g.scoreA)*100)},{key:g.managerB,p:Math.round(Number(g.scoreB)*100)}]);
+    const mine=scores.find(s=>s.key===key);
+    if(!mine) continue;
+    const sorted=scores.map(s=>s.p).sort((a,b)=>a-b);
+    const mid=(sorted[Math.floor((sorted.length-1)/2)]+sorted[Math.floor(sorted.length/2)])/2;
+    r[mine.p>mid?'w':mine.p<mid?'l':'t']++;
+  }
+  return r.w+r.l+r.t ? h2hRecordText(r) : '—';
+}
+
 function renderManager(id) {
   setActiveNav('managers');
   const m=managerById(id);
@@ -176,13 +198,13 @@ function renderManager(id) {
         <div class="metric-tabs" id="metricTabs">${managerMetricTabs.map(managerMetricTabMarkup).join('')}</div>
         <div class="chart-wrap" id="chartWrap">${chartSVG(m,'legacy')}</div>
       </div>
-      <div class="stat-stack">
-        <div class="big-stat"><strong>${safe(managerRecord(m))}</strong><span>All-time record</span></div>
+      <div class="stat-stack career-stat-pairs" style="grid-template-columns:repeat(2,minmax(0,1fr))">
+        <div class="big-stat"><strong>${safe(managerRecord(m))}</strong><span>H2H Record</span></div>
+        <div class="big-stat"><strong>${careerMedianRecord(m)}</strong><span>Median Record</span></div>
         <div class="big-stat championship-stat"><strong>${m.titles}</strong><span>Championships</span></div>
         <div class="big-stat"><strong>${m.playoffWins || 0}</strong><span>Playoff wins</span></div>
         <div class="big-stat"><strong>${m.avgFinish ? fmt1.format(m.avgFinish) : '—'}</strong><span>Average finish</span></div>
         <div class="big-stat"><strong>${m.winPct != null ? winPct3(m.winPct) : '—'}</strong><span>Career Win%</span></div>
-        <div class="big-stat"><strong>${m.serviceTime || 0}</strong><span>Seasons</span></div>
         <div class="big-stat"><strong>${hasCareerPF ? fmt1.format(careerPF) : '—'}</strong><span>Career PF</span></div>
         <div class="big-stat"><strong>${hasCareerPA ? fmt1.format(careerPA) : '—'}</strong><span>Career PA</span></div>
       </div>
