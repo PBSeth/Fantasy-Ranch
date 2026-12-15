@@ -49,7 +49,12 @@
     appsCard.querySelector('.wall-high-label').textContent='Most Playoff Appearances';
     const maxApps=Math.max(...rows.map(x=>x.appearances));
     appsCard.querySelector('.wall-high-value').textContent=fmt.format(maxApps);
-    appsCard.querySelector('.wall-high-name').textContent=rows.filter(x=>x.appearances===maxApps).map(x=>compactManagerName(x.m)).join(' / ');
+    const names=appsCard.querySelector('.wall-high-name');
+    names.replaceChildren(...rows.filter(x=>x.appearances===maxApps).map(x=>{
+      const line=document.createElement('div');
+      line.textContent=compactManagerName(x.m);
+      return line;
+    }));
     appsCard.insertAdjacentElement('afterend',rateCards[0]);
     rateCards[0].insertAdjacentElement('afterend',rateCards[1]);
   }
