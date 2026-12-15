@@ -33,7 +33,7 @@
     if (!winsCard || !appsCard) return;
 
     const rows=playoffRows();
-    const eligible=rows.filter(x=>x.seasons>=2 && x.rate!=null);
+    const eligible=rows.filter(x=>x.seasons>=3 && x.rate!=null);
     if (!eligible.length) return;
 
     const highest=[...eligible].sort((a,b)=>b.rate-a.rate || b.seasons-a.seasons)[0];
