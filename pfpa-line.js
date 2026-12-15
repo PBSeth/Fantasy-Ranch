@@ -27,7 +27,7 @@ pfpaChartSVG = function(m) {
 
   const labels=points.map((s,i)=>{
     const current=s.year===DATA.meta.currentYear;
-    const show=!current && (i===0 || s.year===DATA.meta.currentYear-1 || i%2===0);
+    const show=!current && (i===0 || i===points.length-1 || s.year===DATA.meta.currentYear-1 || i%2===0);
     return show ? `<text class="chart-axis-text" x="${x(i)}" y="${H-10}" text-anchor="middle">${s.year}</text>` : '';
   }).join('');
 
