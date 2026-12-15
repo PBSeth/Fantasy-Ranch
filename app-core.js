@@ -288,7 +288,7 @@ function chartSVG(m, metricKey='legacy') {
   });
   const labels=points.map((p,i)=> {
     const current = p.s.year === DATA.meta.currentYear;
-    const show = !current && (i===0 || p.s.year===DATA.meta.currentYear-1 || i%2===0);
+    const show = !current && (i===0 || i===points.length-1 || p.s.year===DATA.meta.currentYear-1 || i%2===0);
     return show ? `<text class="chart-axis-text" x="${x(i)}" y="${H-10}" text-anchor="middle">${p.s.year}</text>`:'';
   }).join('');
   const dots=points.map((p,i)=>`<g><circle class="${p.s.champion ? 'chart-milestone':'chart-dot'}" cx="${x(i)}" cy="${y(p.v)}" r="${p.s.champion?6.5:3.8}"><title>${p.s.year}: ${def.format(p.v)}${p.s.champion?' • Champion':''}</title></circle></g>`).join('');
@@ -321,6 +321,6 @@ function chartSVG(m, metricKey='legacy') {
 
 function profileTable(m) {
   return m.seasons.filter(s=>s.record || s.finish).slice().reverse().map(s=>`<tr>
-    <td data-label="Year"><strong>${s.year}</strong></td><td data-label="Finish" class="cell-rank">${s.finish ? `${s.finish}` : '—'}</td><td data-label="Reg. record">${safe(s.record)}</td><td data-label="Playoffs">${safe(s.playoffRecord)}</td><td data-label="Top Pick" class="top-pick-cell">${safe(s.topPick)}</td><td data-label="PF">${s.pf != null ? fmt1.format(s.pf) : '—'}</td><td data-label="PA">${s.pa != null ? fmt1.format(s.pa) : '—'}</td>
+    <td data-label="Year"><strong>${s.year}</strong></td><td data-label="Finish" class="cell-rank">${s.finish ? `${s.finish}` : '—'}</td><td data-label="Reg. record">${safe(s.record)}</td><td data-label="Playoffs">${s.postseasonPending ? (s.playoffQualified ? "Qualified" : "—") : safe(s.playoffRecord)}</td><td data-label="Top Pick" class="top-pick-cell">${safe(s.topPick)}</td><td data-label="PF">${s.pf != null ? fmt1.format(s.pf) : '—'}</td><td data-label="PA">${s.pa != null ? fmt1.format(s.pa) : '—'}</td>
   </tr>`).join('');
 }
