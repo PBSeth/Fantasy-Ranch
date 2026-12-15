@@ -177,14 +177,14 @@ function renderManager(id) {
         <div class="chart-wrap" id="chartWrap">${chartSVG(m,'legacy')}</div>
       </div>
       <div class="stat-stack">
-        <div class="big-stat"><strong>${safe(managerRecord(m))}</strong><span>Regular-season record</span></div>
+        <div class="big-stat"><strong>${safe(managerRecord(m))}</strong><span>All-time record</span></div>
         <div class="big-stat championship-stat"><strong>${m.titles}</strong><span>Championships</span></div>
         <div class="big-stat"><strong>${m.playoffWins || 0}</strong><span>Playoff wins</span></div>
         <div class="big-stat"><strong>${m.avgFinish ? fmt1.format(m.avgFinish) : '—'}</strong><span>Average finish</span></div>
         <div class="big-stat"><strong>${m.winPct != null ? winPct3(m.winPct) : '—'}</strong><span>Career Win%</span></div>
         <div class="big-stat"><strong>${m.serviceTime || 0}</strong><span>Seasons</span></div>
-        <div class="big-stat"><strong>${hasCareerPF ? fmt1.format(careerPF) : '—'}</strong><span>Career PF (reg. season)</span></div>
-        <div class="big-stat"><strong>${hasCareerPA ? fmt1.format(careerPA) : '—'}</strong><span>Career PA (reg. season)</span></div>
+        <div class="big-stat"><strong>${hasCareerPF ? fmt1.format(careerPF) : '—'}</strong><span>Career PF</span></div>
+        <div class="big-stat"><strong>${hasCareerPA ? fmt1.format(careerPA) : '—'}</strong><span>Career PA</span></div>
       </div>
     </section>
     <section class="section h2h-section">
