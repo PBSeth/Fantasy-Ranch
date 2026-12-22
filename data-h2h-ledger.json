@@ -1,7 +1,7 @@
 {
   "version": 1,
   "scope": "regular-season",
-  "note": "Canonical one-row-per-matchup regular-season H2H ledger. The 2012–2025 ledger retains score and result sources and documented reconciliations. The 2026 season is in progress, with final results through Week 9. 2021 Week 12 matchups are excluded because official regular-season records cover 11 games.",
+  "note": "Canonical one-row-per-matchup regular-season H2H ledger. The 2012–2025 ledger retains score and result sources and documented reconciliations. The 2026 regular season is complete through Week 14; verified postseason rounds are stored separately in currentSeason.postseason. 2021 Week 12 matchups are excluded because official regular-season records cover 11 games.",
   "throughCompleteSeason": 2025,
   "scoreCoverage": {
     "2012": "72/72 regular-season matchups verified against 2012 ESPN scoreboard screenshots, including corrected Week 12; 12/12 manager W-L, PF and PA totals exactly match official season standings.",
@@ -18,7 +18,7 @@
     "2023": "complete exact numeric scores; results score-verified",
     "2024": "complete exact numeric scores; results score-verified",
     "2025": "complete exact numeric scores; results score-verified",
-    "2026": "84/84 regular-season matchups verified; regular season complete, playoffs pending"
+    "2026": "84/84 regular-season matchups verified; regular season complete, championship bracket Round 1 verified separately."
   },
   "records": {
     "singleGameHigh": {
@@ -20487,6 +20487,45 @@
       "Kevin",
       "Mason"
     ],
-    "playoffSeedSource": "User-supplied Sleeper final standings screenshot 1000031758.jpg"
+    "playoffSeedSource": "User-supplied Sleeper final standings screenshot 1000031758.jpg",
+    "postseason": {
+      "throughWeek": 15,
+      "rounds": [
+        {
+          "week": 15,
+          "round": "quarterfinal",
+          "source": "User-supplied Sleeper Week 15 final matchup and championship bracket screenshots (1000031878.jpg, 1000031880.jpg, 1000031882.jpg; 2026-12-22)",
+          "byes": [
+            "Ryan",
+            "Diddles"
+          ],
+          "games": [
+            {
+              "managerA": "Seth",
+              "managerB": "Kevin",
+              "scoreA": 129.3,
+              "scoreB": 87.18,
+              "winner": "Seth"
+            },
+            {
+              "managerA": "Payton",
+              "managerB": "Mason",
+              "scoreA": 149.84,
+              "scoreB": 132.38,
+              "winner": "Payton"
+            }
+          ],
+          "consolationGames": [
+            {
+              "managerA": "Mott",
+              "managerB": "Nickster",
+              "scoreA": 114.58,
+              "scoreB": 80.14,
+              "winner": "Mott"
+            }
+          ]
+        }
+      ]
+    }
   }
 }
