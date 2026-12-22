@@ -321,6 +321,6 @@ function chartSVG(m, metricKey='legacy') {
 
 function profileTable(m) {
   return m.seasons.filter(s=>s.record || s.finish).slice().reverse().map(s=>`<tr>
-    <td data-label="Year"><strong>${s.year}</strong></td><td data-label="Finish" class="cell-rank">${s.finish ? `${s.finish}` : '—'}</td><td data-label="H2H Record">${safe(s.record)}</td><td data-label="Median Record">${careerMedianRecord(m,s.year)}</td><td data-label="Playoffs">${s.postseasonPending ? (s.playoffQualified ? "Qualified" : "—") : safe(s.playoffRecord)}</td><td data-label="Top Pick" class="top-pick-cell">${safe(s.topPick)}</td><td data-label="PF">${s.pf != null ? fmt1.format(s.pf) : '—'}</td><td data-label="PA">${s.pa != null ? fmt1.format(s.pa) : '—'}</td>
+    <td data-label="Year"><strong>${s.year}</strong></td><td data-label="Finish" class="cell-rank">${s.finish ? `${s.finish}` : '—'}</td><td data-label="H2H Record">${safe(s.record)}</td><td data-label="Median Record">${careerMedianRecord(m,s.year)}</td><td data-label="Playoffs">${s.postseasonPending && s.playoffQualified && s.playoffRecord === '0-0' ? 'Qualified' : safe(s.playoffRecord)}</td><td data-label="Top Pick" class="top-pick-cell">${safe(s.topPick)}</td><td data-label="PF">${s.pf != null ? fmt1.format(s.pf) : '—'}</td><td data-label="PA">${s.pa != null ? fmt1.format(s.pa) : '—'}</td>
   </tr>`).join('');
 }
