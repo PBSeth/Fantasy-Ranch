@@ -370,13 +370,41 @@ function applyCompletedRegularSeason(){
   }
 }
 
+// Championship-bracket games are separate from regular-season H2H and median scoring.
+function applyCurrentPostseason(){
+  const current=DATA.h2hLedger?.currentSeason;
+  const rounds=current?.postseason?.rounds;
+  if(!Array.isArray(rounds)) return;
+  const records=new Map((current.playoffSeeds||[]).map(key=>[key,{w:0,l:0}]));
+  for(const round of rounds){
+    // Ranch's historical convention credits a first-round bye as a playoff win.
+    for(const key of round.byes||[]){
+      if(records.has(key)) records.get(key).w++;
+    }
+    for(const g of round.games||[]){
+      if(!records.has(g.managerA) || !records.has(g.managerB)) continue;
+      if(g.winner!==g.managerA && g.winner!==g.managerB) continue;
+      records.get(g.winner).w++;
+      records.get(g.winner===g.managerA?g.managerB:g.managerA).l++;
+    }
+  }
+  for(const [key,r] of records){
+    const m=DATA.managers[key];
+    const s=m?.seasons?.find(s=>Number(s.year)===Number(current.season));
+    if(!s?.postseasonPending || !s.playoffQualified) continue;
+    const previousWins=Number(s.playoffRecord?.split('-')[0])||0;
+    s.playoffRecord=`${r.w}-${r.l}`;
+    m.playoffWins=(Number(m.playoffWins)||0)+r.w-previousWins;
+  }
+}
+
 async function boot(){
   try {
     const files=[
       '/data-core.json',
       '/data-managers-1.json','/data-managers-2.json','/data-managers-3.json','/data-managers-4.json','/data-managers-5.json',
       '/data-scoring-2012-2015.json','/data-scoring-2016-2018.json','/data-scoring-2019-2021.json','/data-scoring-2022-2024.json',
-      '/data-h2h-ledger.json?v=16','/data-scoring-records.json'
+      '/data-h2h-ledger.json?v=17','/data-scoring-records.json'
     ];
     const parts=await Promise.all(files.map(f=>fetch(f).then(r=>{if(!r.ok)throw new Error(`Data ${r.status}: ${f}`);return r.json();})));
     const h2hLedger=parts[10];
@@ -386,6 +414,7 @@ async function boot(){
     const scoringHistory=Object.assign({},...parts.slice(6,10));
     applyScoringHistory(scoringHistory);
     applyCompletedRegularSeason();
+    applyCurrentPostseason();
     normalizeCareerAggregates();
     router();
   } catch(err){ console.error(err); app.innerHTML=`<div class="notice">The Ranch data failed to load. ${err.message}</div>`; }
