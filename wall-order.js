@@ -16,7 +16,7 @@
     ['Highest Winning Season Rate','Lowest Winning Season Rate'],
     // Scoring environment / production
     ['Highest Score','Lowest Score'],
-    ['Most ≥100 Point Games','Most ≤50 Point Games'],
+    ['Most ≥100 Point Games','Most Sub-75 Point Games'],
     ['Highest team PPG','Lowest team PPG','Highest PPG / starter','Lowest PPG / starter'],
     // Scoring margin
     ['Best scoring margin / game','Worst scoring margin / game'],
