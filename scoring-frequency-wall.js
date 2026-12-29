@@ -19,7 +19,7 @@
           if(!key||!Number.isFinite(score))continue;
           const row=counts.get(key)||{century:0,low:0};
           if(score>=100)row.century++;
-          if(score<=50)row.low++;
+          if(score<75)row.low++;
           counts.set(key,row);
         }
       });
@@ -37,7 +37,7 @@
       card.append(heading,value,names);
       return card;
     }
-    grid.append(award('Most ≥100 Point Games','century'),award('Most ≤50 Point Games','low'));
+    grid.append(award('Most ≥100 Point Games','century'),award('Most Sub-75 Point Games','low'));
   }
   const baseRenderHome=renderHome;
   renderHome=function(){baseRenderHome();addScoringFrequencyAwards();};
