@@ -23,16 +23,16 @@
     // Schedule luck
     ['Luckiest Manager','Unluckiest Manager'],
     // Championship / finals résumé
-    ['Most championships','Most Finals Appearances'],
-    // Legacy movement
-    ['Biggest Legacy jump','Biggest Legacy drop']
+    ['Most championships','Most Finals Appearances']
   ];
 
   const removedTitles = new Set([
     'Most Regular Season Wins',
     'Least Regular Season Wins',
     'Highest Losing Season Rate',
-    'Lowest Losing Season Rate'
+    'Lowest Losing Season Rate',
+    'Biggest Legacy jump',
+    'Biggest Legacy drop'
   ]);
 
   function normalizedTitle(card) {
