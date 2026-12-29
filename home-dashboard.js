@@ -68,7 +68,6 @@ function seasonStreaksForManager(m) {
 function leagueHighlights() {
   const managers = allManagers();
   const seasonRows = [];
-  const legacyMoves=[];
   const seasonStreaks=[];
   managers.forEach(m => {
     const seasons=(m.seasons || []).filter(s=>s.record).slice().sort((a,b)=>a.year-b.year);
@@ -77,16 +76,6 @@ function leagueHighlights() {
       if (r) seasonRows.push({ m, s, ...r });
     });
     seasonStreaks.push(...seasonStreaksForManager(m));
-    for(let i=1;i<seasons.length;i++) {
-      if (seasons[i].legacyScore!=null && seasons[i-1].legacyScore!=null) {
-        legacyMoves.push({
-          m,
-          fromYear:seasons[i-1].year,
-          toYear:seasons[i].year,
-          delta:seasons[i].legacyScore-seasons[i-1].legacyScore
-        });
-      }
-    }
   });
 
   const maxSeasonWins = Math.max(...seasonRows.map(x => x.wins));
@@ -135,8 +124,6 @@ function leagueHighlights() {
     return bw-aw;
   })[0];
   const careerWins = Math.max(...(mostCareerWins.seasons||[]).map(s=>s.cumulativeWins ?? -1));
-  const biggestJump=[...legacyMoves].sort((a,b)=>b.delta-a.delta)[0];
-  const biggestDrop=[...legacyMoves].sort((a,b)=>a.delta-b.delta)[0];
   const lowestCareer=[...managers].filter(m=>(m.serviceTime||0)>=3 && m.winPct!=null).sort((a,b)=>a.winPct-b.winPct)[0];
 
   const scoringRows=seasonRows.filter(x=>x.s.pfGame!=null || x.s.pf!=null).map(x=>{
@@ -194,7 +181,7 @@ function leagueHighlights() {
     highestWinningRate, lowestWinningRate, highestLosingRate, lowestLosingRate,
     highestWinningRateLeaders, lowestWinningRateLeaders,
     highestLosingRateLeaders, lowestLosingRateLeaders,
-    biggestJump, biggestDrop, lowestCareer,
+    lowestCareer,
     highestPpg, lowestPpg, bestMargin, worstMargin, highestPpgPlayer, lowestPpgPlayer,
     biggestBet, bargainBin, bigSpender, valueShopper
   };
@@ -259,8 +246,6 @@ renderHome = function() {
         ${highCard('Lowest Winning Season Rate · 3+ seasons', formatSeasonRate(h.lowestWinningRate), rateNames(h.lowestWinningRateLeaders), rateDetail(h.lowestWinningRateLeaders,'winning'))}
         ${highCard('Highest Losing Season Rate · 3+ seasons', formatSeasonRate(h.highestLosingRate), rateNames(h.highestLosingRateLeaders), rateDetail(h.highestLosingRateLeaders,'losing'))}
         ${highCard('Lowest Losing Season Rate · 3+ seasons', formatSeasonRate(h.lowestLosingRate), rateNames(h.lowestLosingRateLeaders), rateDetail(h.lowestLosingRateLeaders,'losing'))}
-        ${highCard('Biggest Legacy jump', `+${fmt.format(h.biggestJump.delta)}`, compactManagerName(h.biggestJump.m), `${h.biggestJump.fromYear} → ${h.biggestJump.toYear}`)}
-        ${highCard('Biggest Legacy drop', fmt.format(h.biggestDrop.delta), compactManagerName(h.biggestDrop.m), `${h.biggestDrop.fromYear} → ${h.biggestDrop.toYear}`)}
       </div>
     </section>
 
