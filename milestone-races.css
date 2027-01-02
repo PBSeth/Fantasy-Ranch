@@ -96,3 +96,10 @@
   font-size: 11px;
   font-variant-numeric: tabular-nums;
 }
+
+/* Compact, independent time-window selector. */
+.milestone-periods{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:3px;background:#101010;border:1px solid #383838;border-radius:9px}
+.milestone-period{min-width:0;min-height:36px;padding:8px 3px;background:transparent;border:1px solid transparent;border-radius:6px;color:#bdb5ad;font-size:12px;font-weight:750;white-space:nowrap;cursor:pointer}
+.milestone-period.is-active{background:#34302e;border-color:#59514d;color:#fff}
+.milestone-period:focus-visible{outline:2px solid #f2aca7;outline-offset:1px}
+@media(max-width:650px){.milestone-period{font-size:11px;min-height:36px}}
