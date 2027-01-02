@@ -6,20 +6,27 @@
     {id:'points',label:'Points',step:1000,unit:'points',basis:'games'},
     {id:'winning',label:'Winning Seasons',step:1,unit:'winning seasons',basis:'seasons'}
   ];
-  let selected='wins', selectedThreshold=null, showAll=false;
+  const periods=[{id:'all',label:'All Time',years:null},{id:'5',label:'Last 5 Years',years:5},{id:'3',label:'Last 3 Years',years:3}];
+  let selected='wins', selectedPeriod='all', selectedThreshold=null, showAll=false;
   const comma=n=>Number(n).toLocaleString('en-US');
   function data(){
     const ledger=DATA.h2hLedger||{};
     const complete=Number(ledger.throughCompleteSeason||0);
     const current=Number(ledger.currentSeason?.season||0),through=Number(ledger.currentSeason?.throughWeek||0);
     const byManager={};
-    (ledger.games||[]).filter(g=>g.phase==='regular-season' &&
-      (Number(g.season)<=complete || (Number(g.season)===current && Number(g.week)<=through)))
+    const eligible=(ledger.games||[]).filter(g=>g.phase==='regular-season' &&
+      (Number(g.season)<=complete || (Number(g.season)===current && Number(g.week)<=through)));
+    const latest=Math.max(0,...eligible.map(g=>Number(g.season)));
+    const earliest=eligible.length?Math.min(...eligible.map(g=>Number(g.season))):0;
+    const period=periods.find(p=>p.id===selectedPeriod);
+    const startYear=period.years?Math.max(earliest,latest-period.years+1):earliest;
+    const currentRegularComplete=Boolean(ledger.currentSeason?.regularSeasonComplete || ledger.currentSeason?.status==='complete');
+    eligible.filter(g=>Number(g.season)>=startYear)
       .sort((a,b)=>a.season-b.season||a.week-b.week)
       .forEach(g=>{
         for(const side of ['A','B']){
-          const key=g['manager'+side], score=Number(g['score'+side]);
-          if(!Number.isFinite(score))continue;
+          const key=g['manager'+side], raw=g['score'+side], score=Number(raw);
+          if(!key || raw==null || raw==='' || !Number.isFinite(score))continue;
           (byManager[key] ||= []).push({year:Number(g.season),week:Number(g.week),
             score,result:g['result'+side]});
         }
@@ -44,7 +51,7 @@
           progress.push({key,games:i+1,year:2012,week:null,wins,losses,points});
         }
       });
-      const years=[...new Set(games.filter(g=>g.year<=complete).map(g=>g.year))].sort((a,b)=>a-b);
+      const years=[...new Set(games.filter(g=>g.year<=complete || (g.year===current && currentRegularComplete)).map(g=>g.year))].sort((a,b)=>a-b);
       let count=0;
       years.forEach((year,i)=>{
         const season=games.filter(g=>g.year===year);
@@ -57,9 +64,10 @@
       });
       races.push({progress,winning});
     }
-    return races;
+    return {races,startYear,latest,earliest};
   }
-  function paint(races){
+  function paint(scope){
+    const {races,startYear,latest,earliest}=scope;
     const root=document.getElementById('milestone-races');
     if(!root)return;
     const cat=categories.find(c=>c.id===selected);
@@ -76,6 +84,9 @@
     }
     root.innerHTML=`
       <div class="milestone-controls">
+        <div class="milestone-periods" role="group" aria-label="Milestone time span">
+          ${periods.map(p=>`<button type="button" class="milestone-period ${p.id===selectedPeriod?'is-active':''}" data-period="${p.id}" aria-pressed="${p.id===selectedPeriod}">${p.label}</button>`).join('')}
+        </div>
         <div class="milestone-tabs" role="group" aria-label="Milestone category">
           ${categories.map(c=>`<button type="button" class="milestone-tab ${c.id===selected?'is-active':''}" data-category="${c.id}" aria-pressed="${c.id===selected}">${c.label}</button>`).join('')}
         </div>
@@ -91,9 +102,14 @@
         </div>`:''}
       </div>
       <div class="milestone-results" aria-live="polite"></div>
-      <p class="milestone-footnote">Ranked by fewest career ${cat.basis==='seasons'?'seasons':'regular-season games'} to reach the milestone. Ties share a rank.${selected==='winning'?' Winning seasons require more wins than losses. The current incomplete season is excluded.':''}${selected==='points'?' 2012 point milestones show the year only. Later totals use official 2012 points for.':''}</p>`;
+      <p class="milestone-footnote">Ranked by fewest ${selectedPeriod==='all'?'career ':''}${cat.basis==='seasons'?'seasons':'regular-season games'} to reach the milestone${selectedPeriod==='all'?'':` in ${startYear}–${latest} (counts reset at the start of the period)`}. Ties share a rank.${selected==='winning'?' Winning seasons require more wins than losses in a completed regular season.':''}${selected==='points'&&startYear<=2012&&earliest<=2012?' 2012 point milestones show the year only. Later totals use official 2012 points for.':''}</p>`;
+    root.querySelectorAll('[data-period]').forEach(b=>b.addEventListener('click',()=>{
+      if(selectedPeriod===b.dataset.period)return;
+      selectedPeriod=b.dataset.period;selectedThreshold=null;showAll=false;paint(data());
+      root.querySelector('.milestone-period.is-active')?.focus();
+    }));
     root.querySelectorAll('[data-category]').forEach(b=>b.addEventListener('click',()=>{
-      selected=b.dataset.category;selectedThreshold=null;showAll=false;paint(races);
+      selected=b.dataset.category;selectedThreshold=null;showAll=false;paint(scope);
       root.querySelector('.milestone-tab.is-active')?.focus();
     }));
     const results=root.querySelector('.milestone-results');
